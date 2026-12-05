@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en-AU">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#000000"/><title>Reading — Obsidian Rooms</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#0c0c0c;--stroke:#262626;--strokeSoft:#1c1c1c;--bright:#f0f0ef;--text:#e5e5e5;--muted:#9a9a9a;--micro:'Roboto Condensed','Arial Narrow',sans-serif;--mono:'Roboto Mono','SFMono-Regular',monospace;}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--bright);font-family:var(--micro);-webkit-tap-highlight-color:transparent}button,a{font:inherit}button{border:0;cursor:pointer;color:inherit;background:transparent}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:1px solid #fafafa;outline-offset:3px;border-radius:6px} [hidden]{display:none!important}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.screen{position:relative;width:100%;min-height:100svh;height:100dvh;isolation:isolate;overflow:hidden;background:#000}
+.workspace{height:calc(100% - 86px);width:calc(100% - 128px);max-width:875px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-width:0;}
+.stage{width:100%;max-height:100%;display:flex;align-items:center;flex-direction:column;min-width:0;}
+.room-identity{width:100%;display:flex;justify-content:center;align-items:center;margin:0 0 26px;min-height:32px}
+.room-name{font-family:var(--micro);font-size:29px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;line-height:1.08;text-align:center;margin:0 0 0 .22em;color:#e2e2e2}
+.status{display:flex;justify-content:center;align-items:center;gap:7px;margin:0 0 19px;color:#ededed}
+.status-mark{height:23px;min-width:30px;padding:0 9px;border:1px solid #222;border-radius:13px;background:#080808;display:flex;justify-content:center;align-items:center;gap:5px;font-family:var(--micro);font-size:12px;font-weight:700;letter-spacing:.025em}
+.status-mark .icon{width:16px;height:16px;stroke-width:1.35}
+.led-clock{width:clamp(210px,29vw,352px);height:auto;display:block;overflow:visible;flex:none;color:#f0f0f0}
+.today{margin-top:30px;display:flex;gap:12px;align-items:center;justify-content:center;color:#bfbfbf;font-family:var(--micro);font-size:12px;font-weight:650;letter-spacing:.2em;line-height:1.35;text-transform:uppercase}
+.today-dot{height:5px;width:5px;border-radius:50%;background:#efefef}
+.reading-area{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:47px}
+.shelf{width:100%;background:var(--panel);border:1px solid var(--stroke);border-radius:12px;position:relative;overflow:hidden;min-height:252px;}
+.shelf-head{height:50px;padding:0 clamp(22px,3vw,38px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--strokeSoft)}
+.section-label{font-size:13px;font-family:var(--micro);letter-spacing:.13em;font-weight:750;text-transform:uppercase;color:#e7e7e7}
+.shelf-count{font-family:var(--micro);font-size:11px;letter-spacing:.17em;color:#848484;font-weight:600}
+.shelf-body{position:relative;overflow:hidden;min-height:202px;display:flex;align-items:center;justify-content:center;padding:16px 45px 23px}
+.shelf-body:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(140deg,#ffffff02 0%,transparent 40%,#ffffff02 100%)}
+.books{width:100%;display:flex;align-items:flex-end;justify-content:space-evenly;gap:clamp(14px,2.7vw,43px);position:relative;z-index:1}
+.books:after{content:"";height:2px;position:absolute;left:0;right:0;bottom:0px;background:linear-gradient(90deg,#40404030,#6666668a 21%,#55555585 76%,#40404030);z-index:-1}
+.book{flex:0 0 auto;width:clamp(74px,7.1vw,101px);padding:0 0 3px;display:flex;justify-content:center;align-items:flex-end;position:relative;min-height:145px}
+.cover{display:block;width:100%;aspect-ratio:120/178;transition:transform .24s ease,filter .24s ease;filter:grayscale(1);box-shadow:5px 4px 10px #0009;transform-origin:bottom center}
+.cover svg{width:100%;height:100%;display:block}
+.book:hover .cover,.book:focus-visible .cover{transform:translateY(-7px);filter:brightness(1.16) grayscale(1)}
+.book.current:after{content:"";position:absolute;bottom:-10px;left:calc(50% - 2px);height:4px;width:4px;background:#f2f2f2;border-radius:50%}
+.shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,760px);gap:16px;margin-top:32px}
+.shortcut{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:71px;color:#dfdfdf;transition:transform .2s ease,color .2s ease}
+.shortcut:hover{transform:translateY(-3px);color:white}
+.shortcut .brand{width:28px;height:28px;display:block;fill:none;stroke:#e9e9e9;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.shortcut span{font-size:11px;line-height:1.25;letter-spacing:.13em;font-weight:650;text-transform:uppercase;white-space:nowrap;text-align:center}
+.room-rail{position:absolute;right:clamp(12px,1.8vw,28px);bottom:116px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:1px}
+.room-rail button{width:45px;height:43px;display:grid;place-items:center;position:relative;color:#9c9c9c}
+.room-rail button .icon{width:20px;height:20px}
+.room-rail button[aria-current=page]{color:#f0f0f0}
+.room-rail button[aria-current=page]:after{content:"";position:absolute;right:0;top:calc(50% - 2px);width:4px;height:4px;background:#f5f5f5;border-radius:50%}
+.room-rail button:hover{color:white}
+.room-rail .add-room{margin-top:7px;color:#858585}
+.room-rail .add-room .icon{stroke-dasharray:2 3}
+.dock{height:72px;position:absolute;bottom:0;left:0;width:100%;display:flex;align-items:center;justify-content:center;gap:clamp(11px,1.45vw,23px);padding-bottom:8px;background:transparent}
+.dock:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(54vw,620px);height:1px;background:linear-gradient(90deg,transparent,#222 25%,#292929 50%,#222 75%,transparent)}
+.dock-item{width:36px;height:40px;display:grid;place-items:center;color:#cecece;flex:0 0 auto}
+.dock-item .icon{width:21px;height:21px;stroke-width:1.4}
+.dock-item:hover{color:#fff}
+.dock-divider{height:19px;width:1px;background:#373737;margin:0 2px;flex:0 0 auto}
+.device-controls{position:absolute;right:clamp(14px,3vw,43px);bottom:24px;display:flex;gap:15px;align-items:center;color:#999}
+.device-controls .icon{width:14px;height:14px}
+.device-controls .nav-dot{height:5px;width:5px;border-radius:50%;border:1px solid #999}
+.device-controls .nav-square{height:6px;width:6px;border:1px solid #999}
+.other-area{display:flex;gap:17px;justify-content:center;width:100%;margin-top:47px;min-height:220px}
+.other-card{flex:1;max-width:430px;min-height:200px;border:1px solid var(--stroke);border-radius:12px;background:#0b0b0b;padding:23px 27px}
+.other-card h2{font:750 13px var(--micro);letter-spacing:.13em;margin:0 0 23px}
+.other-card button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#d9d9d9;font:600 15px var(--micro);padding:13px 0;border-bottom:1px solid #202020}
+.other-card button .icon{width:20px;height:20px}
+.notice{position:absolute;top:24px;left:50%;transform:translateX(-50%);border:1px solid #414141;background:#131313;color:white;padding:10px 18px;z-index:20;border-radius:8px;font:14px var(--micro);box-shadow:0 10px 60px #000b;opacity:0;pointer-events:none;transition:opacity .3s ease}.notice.show{opacity:1}
+@media (min-width:701px) and (orientation:portrait){.shelf{min-height:306px}.shelf-body{min-height:256px;padding-top:25px;padding-bottom:25px}.book{width:clamp(82px,11vw,115px);min-height:170px}.workspace{width:calc(100% - 125px)}.led-clock{width:clamp(275px,32vw,350px)}.reading-area{margin-top:53px}.shortcuts{margin-top:42px}.shortcut{min-height:82px}.room-rail{bottom:132px}}
+@media(max-width:700px){.workspace{width:calc(100% - 76px);height:calc(100% - 72px);margin-left:18px;margin-right:58px}.room-name{font-size:21px}.room-identity{margin-bottom:22px}.status{margin-bottom:17px}.led-clock{width:clamp(190px,59vw,270px)}.today{font-size:10px;margin-top:23px;letter-spacing:.15em;gap:7px}.reading-area{margin-top:34px}.shelf{min-height:251px}.shelf-head{height:45px;padding:0 17px}.section-label{font-size:11px}.shelf-count{font-size:9px}.shelf-body{min-height:206px;padding:22px 14px 22px;justify-content:flex-start}.books{justify-content:flex-start;gap:17px;overflow-x:auto;scrollbar-width:none;padding:0 3px 12px}.books::-webkit-scrollbar{display:none}.books:after{display:none}.book{width:78px;min-height:126px}.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:17px}.shortcut{min-height:66px;gap:7px}.shortcut .brand{width:25px;height:25px}.shortcut span{font-size:10px}.room-rail{right:5px;bottom:86px;gap:0}.room-rail button{width:43px;height:39px}.room-rail button .icon{width:19px;height:19px}.dock{height:62px;gap:8px;justify-content:center;padding-right:40px}.dock-item{width:27px;height:36px}.dock-item .icon{width:19px;height:19px}.dock-divider{margin:0}.device-controls{right:12px;bottom:22px;gap:8px}.device-controls .icon{width:11px;height:11px}.other-area{flex-direction:column}.other-card{min-height:160px;padding:17px}}
+@media(max-height:750px) and (min-width:701px){.workspace{height:calc(100% - 65px)}.room-identity{margin-bottom:13px}.room-name{font-size:23px}.status{margin-bottom:10px}.status-mark{height:19px}.led-clock{width:clamp(200px,22vw,280px)}.today{margin-top:17px}.reading-area{margin-top:23px}.shelf{min-height:213px}.shelf-head{height:41px}.shelf-body{min-height:172px;padding:10px 40px 14px}.book{width:clamp(63px,5.8vw,84px);min-height:119px}.shortcuts{margin-top:15px}.shortcut{min-height:49px;gap:6px}.shortcut .brand{width:23px;height:23px}.dock{height:58px}.room-rail{bottom:67px}.room-rail button{height:38px}}
+@media(max-height:500px) and (orientation:landscape){.screen{overflow:auto}.workspace{height:auto;min-height:500px;padding-top:22px;padding-bottom:68px}.room-rail{position:fixed;bottom:65px}.dock{position:fixed;background:#000}.device-controls{position:fixed}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="jacket-dune" viewBox="0 0 120 178" preserveAspectRatio="xMidYMid meet">
+<rect width="120" height="178" fill="#17191a"/>
+<text x="10" y="25" fill="#e6e5e1" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="400" letter-spacing="4" text-anchor="start" >DUNE</text>
+<circle cx="87" cy="67" r="13.6" fill="#e0dfd8"/>
+<path d="M0 102 Q18 91 40 99 Q57 105 76 95 Q95 84 120 88 V178H0Z" fill="#333536"/>
+<path d="M0 124 C26 114 46 84 74 89 C94 92 107 102 120 105 V178H0Z" fill="#212324"/>
+<path d="M-4.0 103.5 L-1.0 104.6 L2.0 105.8 L5.0 107.2 L8.0 108.7 L11.0 110.2 L14.0 111.8 L17.0 113.4 L20.0 115.1 L23.0 116.7 L26.0 118.4 L29.0 119.9 L32.0 121.5 L35.0 122.9 L38.0 124.2 L41.0 125.4 L44.0 126.4 L47.0 127.3 L50.0 127.9 L53.0 128.4 L56.0 128.7 L59.0 128.7 L62.0 128.6 L65.0 128.2 L68.0 127.6 L71.0 126.8 L74.0 125.8 L77.0 124.6 L80.0 123.2 L83.0 121.7 L86.0 120.0 L89.0 118.3 L92.0 116.5 L95.0 114.6 L98.0 112.7 L101.0 110.7 L104.0 108.8 L107.0 106.9 L110.0 105.1 L113.0 103.4 L116.0 101.8 L119.0 100.4 L122.0 99.0 L125.0 97.9" fill="none" stroke="rgb(115,115,115)" stroke-width=".6"/>
+<path d="M-4.0 108.0 L-1.0 109.0 L2.0 110.2 L5.0 111.4 L8.0 112.8 L11.0 114.2 L14.0 115.7 L17.0 117.2 L20.0 118.8 L23.0 120.3 L26.0 121.8 L29.0 123.3 L32.0 124.8 L35.0 126.1 L38.0 127.3 L41.0 128.5 L44.0 129.4 L47.0 130.2 L50.0 130.9 L53.0 131.3 L56.0 131.6 L59.0 131.6 L62.0 131.4 L65.0 131.0 L68.0 130.4 L71.0 129.6 L74.0 128.6 L77.0 127.4 L80.0 126.1 L83.0 124.6 L86.0 123.0 L89.0 121.2 L92.0 119.4 L95.0 117.5 L98.0 115.6 L101.0 113.7 L104.0 111.8 L107.0 109.9 L110.0 108.1 L113.0 106.4 L116.0 104.8 L119.0 103.3 L122.0 102.0 L125.0 100.8" fill="none" stroke="rgb(113,113,113)" stroke-width=".6"/>
+<path d="M-4.0 112.5 L-1.0 113.4 L2.0 114.5 L5.0 115.6 L8.0 116.9 L11.0 118.2 L14.0 119.5 L17.0 121.0 L20.0 122.4 L23.0 123.8 L26.0 125.3 L29.0 126.6 L32.0 128.0 L35.0 129.2 L38.0 130.4 L41.0 131.5 L44.0 132.4 L47.0 133.1 L50.0 133.7 L53.0 134.1 L56.0 134.4 L59.0 134.4 L62.0 134.2 L65.0 133.8 L68.0 133.2 L71.0 132.4 L74.0 131.4 L77.0 130.3 L80.0 128.9 L83.0 127.5 L86.0 125.9 L89.0 124.1 L92.0 122.3 L95.0 120.5 L98.0 118.6 L101.0 116.7 L104.0 114.8 L107.0 112.9 L110.0 111.1 L113.0 109.4 L116.0 107.8 L119.0 106.4 L122.0 105.1 L125.0 103.9" fill="none" stroke="rgb(111,111,111)" stroke-width=".6"/>
+<path d="M-4.0 117.0 L-1.0 117.8 L2.0 118.8 L5.0 119.8 L8.0 120.9 L11.0 122.1 L14.0 123.4 L17.0 124.7 L20.0 126.0 L23.0 127.3 L26.0 128.6 L29.0 129.9 L32.0 131.1 L35.0 132.3 L38.0 133.4 L41.0 134.4 L44.0 135.2 L47.0 136.0 L50.0 136.5 L53.0 136.9 L56.0 137.1 L59.0 137.1 L62.0 136.9 L65.0 136.5 L68.0 136.0 L71.0 135.2 L74.0 134.2 L77.0 133.1 L80.0 131.8 L83.0 130.3 L86.0 128.8 L89.0 127.1 L92.0 125.3 L95.0 123.5 L98.0 121.6 L101.0 119.7 L104.0 117.8 L107.0 116.0 L110.0 114.2 L113.0 112.5 L116.0 111.0 L119.0 109.5 L122.0 108.2 L125.0 107.1" fill="none" stroke="rgb(109,109,109)" stroke-width=".6"/>
+<path d="M-4.0 121.4 L-1.0 122.2 L2.0 123.0 L5.0 124.0 L8.0 125.0 L11.0 126.0 L14.0 127.1 L17.0 128.3 L20.0 129.5 L23.0 130.7 L26.0 131.9 L29.0 133.1 L32.0 134.2 L35.0 135.3 L38.0 136.3 L41.0 137.2 L44.0 138.0 L47.0 138.7 L50.0 139.2 L53.0 139.6 L56.0 139.8 L59.0 139.8 L62.0 139.6 L65.0 139.2 L68.0 138.7 L71.0 137.9 L74.0 137.0 L77.0 135.9 L80.0 134.6 L83.0 133.2 L86.0 131.7 L89.0 130.0 L92.0 128.3 L95.0 126.5 L98.0 124.7 L101.0 122.8 L104.0 121.0 L107.0 119.2 L110.0 117.4 L113.0 115.7 L116.0 114.2 L119.0 112.8 L122.0 111.5 L125.0 110.4" fill="none" stroke="rgb(107,107,107)" stroke-width=".6"/>
+<path d="M-4.0 125.9 L-1.0 126.5 L2.0 127.3 L5.0 128.1 L8.0 129.0 L11.0 129.9 L14.0 130.9 L17.0 131.9 L20.0 133.0 L23.0 134.1 L26.0 135.2 L29.0 136.2 L32.0 137.3 L35.0 138.3 L38.0 139.2 L41.0 140.0 L44.0 140.8 L47.0 141.4 L50.0 141.9 L53.0 142.2 L56.0 142.4 L59.0 142.4 L62.0 142.2 L65.0 141.8 L68.0 141.3 L71.0 140.6 L74.0 139.7 L77.0 138.6 L80.0 137.4 L83.0 136.1 L86.0 134.6 L89.0 133.0 L92.0 131.3 L95.0 129.5 L98.0 127.8 L101.0 125.9 L104.0 124.1 L107.0 122.4 L110.0 120.7 L113.0 119.0 L116.0 117.5 L119.0 116.1 L122.0 114.9 L125.0 113.8" fill="none" stroke="rgb(106,106,106)" stroke-width=".6"/>
+<path d="M-4.0 130.3 L-1.0 130.8 L2.0 131.5 L5.0 132.2 L8.0 132.9 L11.0 133.7 L14.0 134.6 L17.0 135.5 L20.0 136.4 L23.0 137.4 L26.0 138.4 L29.0 139.3 L32.0 140.3 L35.0 141.2 L38.0 142.0 L41.0 142.8 L44.0 143.4 L47.0 144.0 L50.0 144.5 L53.0 144.8 L56.0 144.9 L59.0 144.9 L62.0 144.8 L65.0 144.4 L68.0 143.9 L71.0 143.2 L74.0 142.4 L77.0 141.4 L80.0 140.2 L83.0 138.9 L86.0 137.5 L89.0 136.0 L92.0 134.3 L95.0 132.6 L98.0 130.9 L101.0 129.2 L104.0 127.4 L107.0 125.7 L110.0 124.0 L113.0 122.4 L116.0 120.9 L119.0 119.5 L122.0 118.3 L125.0 117.2" fill="none" stroke="rgb(104,104,104)" stroke-width=".6"/>
+<path d="M-4.0 134.7 L-1.0 135.1 L2.0 135.6 L5.0 136.2 L8.0 136.8 L11.0 137.5 L14.0 138.2 L17.0 139.0 L20.0 139.8 L23.0 140.7 L26.0 141.5 L29.0 142.4 L32.0 143.2 L35.0 144.0 L38.0 144.8 L41.0 145.5 L44.0 146.1 L47.0 146.6 L50.0 147.0 L53.0 147.3 L56.0 147.4 L59.0 147.4 L62.0 147.3 L65.0 147.0 L68.0 146.5 L71.0 145.9 L74.0 145.1 L77.0 144.1 L80.0 143.0 L83.0 141.8 L86.0 140.4 L89.0 138.9 L92.0 137.4 L95.0 135.8 L98.0 134.1 L101.0 132.4 L104.0 130.7 L107.0 129.0 L110.0 127.4 L113.0 125.9 L116.0 124.4 L119.0 123.1 L122.0 121.9 L125.0 120.8" fill="none" stroke="rgb(102,102,102)" stroke-width=".6"/>
+<path d="M-4.0 139.0 L-1.0 139.3 L2.0 139.8 L5.0 140.2 L8.0 140.7 L11.0 141.3 L14.0 141.9 L17.0 142.5 L20.0 143.2 L23.0 143.9 L26.0 144.6 L29.0 145.4 L32.0 146.1 L35.0 146.8 L38.0 147.5 L41.0 148.1 L44.0 148.7 L47.0 149.1 L50.0 149.5 L53.0 149.8 L56.0 149.9 L59.0 149.9 L62.0 149.8 L65.0 149.5 L68.0 149.1 L71.0 148.5 L74.0 147.7 L77.0 146.8 L80.0 145.8 L83.0 144.6 L86.0 143.4 L89.0 142.0 L92.0 140.5 L95.0 138.9 L98.0 137.3 L101.0 135.7 L104.0 134.1 L107.0 132.5 L110.0 130.9 L113.0 129.4 L116.0 128.0 L119.0 126.7 L122.0 125.5 L125.0 124.5" fill="none" stroke="rgb(100,100,100)" stroke-width=".6"/>
+<path d="M-4.0 143.3 L-1.0 143.5 L2.0 143.8 L5.0 144.2 L8.0 144.6 L11.0 145.0 L14.0 145.5 L17.0 146.0 L20.0 146.5 L23.0 147.1 L26.0 147.7 L29.0 148.4 L32.0 149.0 L35.0 149.6 L38.0 150.2 L41.0 150.7 L44.0 151.2 L47.0 151.6 L50.0 152.0 L53.0 152.2 L56.0 152.4 L59.0 152.4 L62.0 152.3 L65.0 152.0 L68.0 151.6 L71.0 151.1 L74.0 150.4 L77.0 149.6 L80.0 148.6 L83.0 147.5 L86.0 146.3 L89.0 145.0 L92.0 143.6 L95.0 142.1 L98.0 140.6 L101.0 139.1 L104.0 137.5 L107.0 136.0 L110.0 134.5 L113.0 133.0 L116.0 131.7 L119.0 130.4 L122.0 129.2 L125.0 128.2" fill="none" stroke="rgb(98,98,98)" stroke-width=".6"/>
+<path d="M-4.0 147.5 L-1.0 147.7 L2.0 147.9 L5.0 148.1 L8.0 148.4 L11.0 148.7 L14.0 149.0 L17.0 149.4 L20.0 149.8 L23.0 150.3 L26.0 150.8 L29.0 151.3 L32.0 151.8 L35.0 152.3 L38.0 152.8 L41.0 153.3 L44.0 153.7 L47.0 154.1 L50.0 154.4 L53.0 154.7 L56.0 154.8 L59.0 154.8 L62.0 154.7 L65.0 154.5 L68.0 154.1 L71.0 153.7 L74.0 153.0 L77.0 152.3 L80.0 151.4 L83.0 150.4 L86.0 149.3 L89.0 148.1 L92.0 146.8 L95.0 145.4 L98.0 144.0 L101.0 142.5 L104.0 141.0 L107.0 139.5 L110.0 138.1 L113.0 136.7 L116.0 135.4 L119.0 134.2 L122.0 133.1 L125.0 132.1" fill="none" stroke="rgb(96,96,96)" stroke-width=".6"/>
+<path d="M-4.0 151.7 L-1.0 151.8 L2.0 151.9 L5.0 152.0 L8.0 152.1 L11.0 152.3 L14.0 152.5 L17.0 152.8 L20.0 153.1 L23.0 153.5 L26.0 153.8 L29.0 154.2 L32.0 154.6 L35.0 155.1 L38.0 155.5 L41.0 155.9 L44.0 156.3 L47.0 156.6 L50.0 156.9 L53.0 157.1 L56.0 157.2 L59.0 157.2 L62.0 157.2 L65.0 157.0 L68.0 156.7 L71.0 156.3 L74.0 155.7 L77.0 155.0 L80.0 154.2 L83.0 153.3 L86.0 152.3 L89.0 151.2 L92.0 149.9 L95.0 148.7 L98.0 147.3 L101.0 145.9 L104.0 144.5 L107.0 143.1 L110.0 141.8 L113.0 140.5 L116.0 139.2 L119.0 138.0 L122.0 137.0 L125.0 136.0" fill="none" stroke="rgb(94,94,94)" stroke-width=".6"/>
+<path d="M-4.0 155.9 L-1.0 155.9 L2.0 155.8 L5.0 155.9 L8.0 155.9 L11.0 155.9 L14.0 156.0 L17.0 156.2 L20.0 156.4 L23.0 156.6 L26.0 156.8 L29.0 157.1 L32.0 157.4 L35.0 157.8 L38.0 158.1 L41.0 158.4 L44.0 158.8 L47.0 159.0 L50.0 159.3 L53.0 159.5 L56.0 159.6 L59.0 159.6 L62.0 159.6 L65.0 159.5 L68.0 159.2 L71.0 158.8 L74.0 158.4 L77.0 157.8 L80.0 157.1 L83.0 156.2 L86.0 155.3 L89.0 154.3 L92.0 153.2 L95.0 152.0 L98.0 150.7 L101.0 149.4 L104.0 148.1 L107.0 146.8 L110.0 145.5 L113.0 144.3 L116.0 143.1 L119.0 141.9 L122.0 140.9 L125.0 140.0" fill="none" stroke="rgb(92,92,92)" stroke-width=".6"/>
+<path d="M-4.0 160.0 L-1.0 159.9 L2.0 159.8 L5.0 159.7 L8.0 159.6 L11.0 159.5 L14.0 159.5 L17.0 159.5 L20.0 159.6 L23.0 159.7 L26.0 159.9 L29.0 160.0 L32.0 160.2 L35.0 160.5 L38.0 160.7 L41.0 161.0 L44.0 161.2 L47.0 161.5 L50.0 161.7 L53.0 161.9 L56.0 162.0 L59.0 162.1 L62.0 162.0 L65.0 161.9 L68.0 161.7 L71.0 161.4 L74.0 161.0 L77.0 160.5 L80.0 159.9 L83.0 159.2 L86.0 158.3 L89.0 157.4 L92.0 156.4 L95.0 155.3 L98.0 154.2 L101.0 153.0 L104.0 151.8 L107.0 150.6 L110.0 149.3 L113.0 148.1 L116.0 147.0 L119.0 145.9 L122.0 145.0 L125.0 144.1" fill="none" stroke="rgb(90,90,90)" stroke-width=".6"/>
+<path d="M-4.0 164.0 L-1.0 163.9 L2.0 163.7 L5.0 163.5 L8.0 163.3 L11.0 163.1 L14.0 163.0 L17.0 162.9 L20.0 162.8 L23.0 162.8 L26.0 162.9 L29.0 162.9 L32.0 163.0 L35.0 163.2 L38.0 163.4 L41.0 163.6 L44.0 163.8 L47.0 164.0 L50.0 164.1 L53.0 164.3 L56.0 164.4 L59.0 164.5 L62.0 164.5 L65.0 164.4 L68.0 164.3 L71.0 164.0 L74.0 163.7 L77.0 163.3 L80.0 162.8 L83.0 162.1 L86.0 161.4 L89.0 160.6 L92.0 159.7 L95.0 158.7 L98.0 157.7 L101.0 156.6 L104.0 155.5 L107.0 154.3 L110.0 153.2 L113.0 152.1 L116.0 151.0 L119.0 150.0 L122.0 149.1 L125.0 148.2" fill="none" stroke="rgb(88,88,88)" stroke-width=".6"/>
+<path d="M-4.0 168.0 L-1.0 167.8 L2.0 167.5 L5.0 167.2 L8.0 166.9 L11.0 166.7 L14.0 166.4 L17.0 166.2 L20.0 166.0 L23.0 165.9 L26.0 165.9 L29.0 165.8 L32.0 165.8 L35.0 165.9 L38.0 166.0 L41.0 166.1 L44.0 166.3 L47.0 166.4 L50.0 166.6 L53.0 166.7 L56.0 166.8 L59.0 166.9 L62.0 167.0 L65.0 166.9 L68.0 166.8 L71.0 166.7 L74.0 166.4 L77.0 166.1 L80.0 165.6 L83.0 165.1 L86.0 164.5 L89.0 163.8 L92.0 163.0 L95.0 162.1 L98.0 161.2 L101.0 160.2 L104.0 159.2 L107.0 158.1 L110.0 157.1 L113.0 156.1 L116.0 155.1 L119.0 154.1 L122.0 153.2 L125.0 152.4" fill="none" stroke="rgb(86,86,86)" stroke-width=".6"/>
+<path d="M-4.0 172.0 L-1.0 171.7 L2.0 171.3 L5.0 170.9 L8.0 170.5 L11.0 170.2 L14.0 169.8 L17.0 169.5 L20.0 169.3 L23.0 169.0 L26.0 168.9 L29.0 168.7 L32.0 168.7 L35.0 168.6 L38.0 168.7 L41.0 168.7 L44.0 168.8 L47.0 168.9 L50.0 169.0 L53.0 169.2 L56.0 169.3 L59.0 169.4 L62.0 169.5 L65.0 169.5 L68.0 169.4 L71.0 169.3 L74.0 169.1 L77.0 168.9 L80.0 168.6 L83.0 168.1 L86.0 167.6 L89.0 167.0 L92.0 166.3 L95.0 165.6 L98.0 164.8 L101.0 163.9 L104.0 163.0 L107.0 162.0 L110.0 161.0 L113.0 160.1 L116.0 159.1 L119.0 158.3 L122.0 157.4 L125.0 156.6" fill="none" stroke="rgb(85,85,85)" stroke-width=".6"/>
+<path d="M-4.0 175.9 L-1.0 175.5 L2.0 175.1 L5.0 174.6 L8.0 174.1 L11.0 173.7 L14.0 173.2 L17.0 172.8 L20.0 172.5 L23.0 172.1 L26.0 171.9 L29.0 171.7 L32.0 171.5 L35.0 171.4 L38.0 171.3 L41.0 171.3 L44.0 171.4 L47.0 171.4 L50.0 171.5 L53.0 171.7 L56.0 171.8 L59.0 171.9 L62.0 172.0 L65.0 172.0 L68.0 172.0 L71.0 172.0 L74.0 171.9 L77.0 171.7 L80.0 171.5 L83.0 171.2 L86.0 170.8 L89.0 170.3 L92.0 169.7 L95.0 169.0 L98.0 168.3 L101.0 167.6 L104.0 166.8 L107.0 165.9 L110.0 165.0 L113.0 164.1 L116.0 163.3 L119.0 162.4 L122.0 161.7 L125.0 160.9" fill="none" stroke="rgb(83,83,83)" stroke-width=".6"/>
+<path d="M-4.0 179.7 L-1.0 179.3 L2.0 178.8 L5.0 178.2 L8.0 177.7 L11.0 177.2 L14.0 176.6 L17.0 176.1 L20.0 175.7 L23.0 175.3 L26.0 174.9 L29.0 174.6 L32.0 174.4 L35.0 174.2 L38.0 174.1 L41.0 174.0 L44.0 174.0 L47.0 174.0 L50.0 174.1 L53.0 174.2 L56.0 174.3 L59.0 174.4 L62.0 174.5 L65.0 174.6 L68.0 174.7 L71.0 174.7 L74.0 174.7 L77.0 174.6 L80.0 174.4 L83.0 174.2 L86.0 173.9 L89.0 173.5 L92.0 173.1 L95.0 172.6 L98.0 172.0 L101.0 171.3 L104.0 170.6 L107.0 169.8 L110.0 169.0 L113.0 168.2 L116.0 167.4 L119.0 166.7 L122.0 165.9 L125.0 165.2" fill="none" stroke="rgb(81,81,81)" stroke-width=".6"/>
+<path d="M-4.0 183.5 L-1.0 183.0 L2.0 182.5 L5.0 181.9 L8.0 181.3 L11.0 180.6 L14.0 180.0 L17.0 179.5 L20.0 178.9 L23.0 178.4 L26.0 178.0 L29.0 177.6 L32.0 177.2 L35.0 177.0 L38.0 176.8 L41.0 176.7 L44.0 176.6 L47.0 176.6 L50.0 176.7 L53.0 176.7 L56.0 176.9 L59.0 177.0 L62.0 177.1 L65.0 177.3 L68.0 177.4 L71.0 177.5 L74.0 177.5 L77.0 177.5 L80.0 177.4 L83.0 177.3 L86.0 177.1 L89.0 176.8 L92.0 176.5 L95.0 176.1 L98.0 175.6 L101.0 175.0 L104.0 174.4 L107.0 173.8 L110.0 173.1 L113.0 172.4 L116.0 171.6 L119.0 170.9 L122.0 170.2 L125.0 169.6" fill="none" stroke="rgb(79,79,79)" stroke-width=".6"/>
+<path d="M-4.0 187.2 L-1.0 186.7 L2.0 186.1 L5.0 185.5 L8.0 184.8 L11.0 184.1 L14.0 183.4 L17.0 182.8 L20.0 182.1 L23.0 181.6 L26.0 181.0 L29.0 180.6 L32.0 180.2 L35.0 179.8 L38.0 179.6 L41.0 179.4 L44.0 179.3 L47.0 179.3 L50.0 179.3 L53.0 179.4 L56.0 179.5 L59.0 179.6 L62.0 179.8 L65.0 179.9 L68.0 180.1 L71.0 180.2 L74.0 180.4 L77.0 180.4 L80.0 180.5 L83.0 180.4 L86.0 180.3 L89.0 180.2 L92.0 179.9 L95.0 179.6 L98.0 179.2 L101.0 178.8 L104.0 178.3 L107.0 177.7 L110.0 177.1 L113.0 176.5 L116.0 175.9 L119.0 175.2 L122.0 174.6 L125.0 173.9" fill="none" stroke="rgb(77,77,77)" stroke-width=".6"/>
+<path d="M-4.0 190.9 L-1.0 190.4 L2.0 189.7 L5.0 189.0 L8.0 188.3 L11.0 187.6 L14.0 186.8 L17.0 186.1 L20.0 185.4 L23.0 184.7 L26.0 184.1 L29.0 183.6 L32.0 183.1 L35.0 182.7 L38.0 182.4 L41.0 182.2 L44.0 182.1 L47.0 182.0 L50.0 182.0 L53.0 182.0 L56.0 182.1 L59.0 182.3 L62.0 182.5 L65.0 182.7 L68.0 182.9 L71.0 183.1 L74.0 183.2 L77.0 183.4 L80.0 183.5 L83.0 183.6 L86.0 183.6 L89.0 183.5 L92.0 183.4 L95.0 183.2 L98.0 182.9 L101.0 182.6 L104.0 182.2 L107.0 181.7 L110.0 181.2 L113.0 180.7 L116.0 180.1 L119.0 179.5 L122.0 178.9 L125.0 178.3" fill="none" stroke="rgb(75,75,75)" stroke-width=".6"/>
+<path d="M-4.0 194.6 L-1.0 194.0 L2.0 193.3 L5.0 192.6 L8.0 191.8 L11.0 191.0 L14.0 190.2 L17.0 189.4 L20.0 188.7 L23.0 187.9 L26.0 187.3 L29.0 186.7 L32.0 186.1 L35.0 185.7 L38.0 185.3 L41.0 185.0 L44.0 184.9 L47.0 184.7 L50.0 184.7 L53.0 184.7 L56.0 184.8 L59.0 185.0 L62.0 185.2 L65.0 185.4 L68.0 185.7 L71.0 185.9 L74.0 186.2 L77.0 186.4 L80.0 186.6 L83.0 186.7 L86.0 186.8 L89.0 186.9 L92.0 186.9 L95.0 186.8 L98.0 186.6 L101.0 186.4 L104.0 186.1 L107.0 185.7 L110.0 185.3 L113.0 184.8 L116.0 184.3 L119.0 183.8 L122.0 183.2 L125.0 182.7" fill="none" stroke="rgb(73,73,73)" stroke-width=".6"/>
+<rect y="154" width="120" height="24" fill="#17191a" opacity=".91"/>
+<text x="10" y="168" fill="#e2e1dc" font-family="Arial,Helvetica,sans-serif" font-size="7.4" font-weight="600" letter-spacing="1.02" text-anchor="start" >FRANK HERBERT</text>
+</symbol>
+<symbol id="jacket-hobbit" viewBox="0 0 120 178" preserveAspectRatio="xMidYMid meet">
+<rect width="120" height="178" fill="#bab9b1"/>
+<text x="10" y="23" fill="#222425" font-family="Georgia,'Times New Roman',serif" font-size="8.1" font-weight="600" letter-spacing="2.3" text-anchor="start" >THE</text>
+<text x="9" y="44" fill="#17191a" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" letter-spacing="0.55" text-anchor="start" >HOBBIT</text>
+<circle cx="92" cy="62" r="12" fill="#d8d6cd"/>
+<path d="M0 113 L22 90 29 93 56 59 70 76 76 72 93 93 104 79 120 98 V150H0Z" fill="#7b7d78"/>
+<path d="M0 117 L21 96 30 100 54 69 65 88 76 78 91 101 102 87 120 103 V178H0Z" fill="#454847"/>
+<path d="M0 134 L14 116 24 121 45 88 62 116 77 91 101 113 109 107 120 115 V178H0Z" fill="#252928"/>
+<path d="M15 117L26 110" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M26 119L45 89" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M31 122L43 99" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M40 108L46 100" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M49 98L57 112" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M58 117L68 111" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M64 115L77 92" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M70 115L77 101" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M76 109L84 108" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M80 98L89 107" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M89 106L94 112" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M101 116L108 109" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M19 115L22 108" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M8 121L15 111" stroke="#d1d0c4" stroke-width="0.8" fill="none"/>
+<path d="M-5 151.00 Q 18 145.00 38 148.00 T 81 140.00 T 125 137.00" stroke="#72746b" fill="none" stroke-width=".55"/>
+<path d="M-5 153.20 Q 18 146.60 38 150.00 T 81 141.70 T 125 139.20" stroke="#72746b" fill="none" stroke-width=".55"/>
+<path d="M-5 155.40 Q 18 148.20 38 152.00 T 81 143.40 T 125 141.40" stroke="#72746b" fill="none" stroke-width=".55"/>
+<path d="M-5 157.60 Q 18 149.80 38 154.00 T 81 145.10 T 125 143.60" stroke="#72746b" fill="none" stroke-width=".55"/>
+<path d="M-5 159.80 Q 18 151.40 38 156.00 T 81 146.80 T 125 145.80" stroke="#72746b" fill="none" stroke-width=".55"/>
+<text x="9" y="168" fill="#e9e8df" font-family="Georgia,'Times New Roman',serif" font-size="7.3" font-weight="700" letter-spacing="0.65" text-anchor="start" >J. R. R. TOLKIEN</text>
+</symbol>
+<symbol id="jacket-atomic" viewBox="0 0 120 178" preserveAspectRatio="xMidYMid meet">
+<rect width="120" height="178" fill="#e0dfda"/>
+<text x="9" y="32" fill="#1b1c1c" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" letter-spacing="-1.35" text-anchor="start" >Atomic</text>
+<text x="9" y="58" fill="#1b1c1c" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" letter-spacing="-1.45" text-anchor="start" >Habits</text>
+<circle cx="10.00" cy="74.00" r="0.32" fill="#202221"/>
+<circle cx="29.80" cy="74.00" r="0.32" fill="#202221"/>
+<circle cx="49.60" cy="74.00" r="0.32" fill="#202221"/>
+<circle cx="62.80" cy="74.00" r="0.32" fill="#202221"/>
+<circle cx="69.40" cy="74.00" r="0.34" fill="#202221"/>
+<circle cx="76.00" cy="74.00" r="0.38" fill="#202221"/>
+<circle cx="82.60" cy="74.00" r="0.43" fill="#202221"/>
+<circle cx="89.20" cy="74.00" r="0.49" fill="#202221"/>
+<circle cx="95.80" cy="74.00" r="0.56" fill="#202221"/>
+<circle cx="102.40" cy="74.00" r="0.64" fill="#202221"/>
+<circle cx="109.00" cy="74.00" r="0.73" fill="#202221"/>
+<circle cx="23.20" cy="80.05" r="0.32" fill="#202221"/>
+<circle cx="43.00" cy="80.05" r="0.32" fill="#202221"/>
+<circle cx="56.20" cy="80.05" r="0.33" fill="#202221"/>
+<circle cx="62.80" cy="80.05" r="0.36" fill="#202221"/>
+<circle cx="69.40" cy="80.05" r="0.40" fill="#202221"/>
+<circle cx="76.00" cy="80.05" r="0.45" fill="#202221"/>
+<circle cx="82.60" cy="80.05" r="0.52" fill="#202221"/>
+<circle cx="89.20" cy="80.05" r="0.59" fill="#202221"/>
+<circle cx="95.80" cy="80.05" r="0.68" fill="#202221"/>
+<circle cx="102.40" cy="80.05" r="0.77" fill="#202221"/>
+<circle cx="109.00" cy="80.05" r="0.88" fill="#202221"/>
+<circle cx="16.60" cy="86.10" r="0.32" fill="#202221"/>
+<circle cx="36.40" cy="86.10" r="0.32" fill="#202221"/>
+<circle cx="43.00" cy="86.10" r="0.32" fill="#202221"/>
+<circle cx="49.60" cy="86.10" r="0.34" fill="#202221"/>
+<circle cx="56.20" cy="86.10" r="0.37" fill="#202221"/>
+<circle cx="62.80" cy="86.10" r="0.42" fill="#202221"/>
+<circle cx="69.40" cy="86.10" r="0.48" fill="#202221"/>
+<circle cx="76.00" cy="86.10" r="0.55" fill="#202221"/>
+<circle cx="82.60" cy="86.10" r="0.63" fill="#202221"/>
+<circle cx="89.20" cy="86.10" r="0.72" fill="#202221"/>
+<circle cx="95.80" cy="86.10" r="0.82" fill="#202221"/>
+<circle cx="102.40" cy="86.10" r="0.92" fill="#202221"/>
+<circle cx="109.00" cy="86.10" r="1.04" fill="#202221"/>
+<circle cx="10.00" cy="92.15" r="0.32" fill="#202221"/>
+<circle cx="29.80" cy="92.15" r="0.32" fill="#202221"/>
+<circle cx="36.40" cy="92.15" r="0.33" fill="#202221"/>
+<circle cx="43.00" cy="92.15" r="0.35" fill="#202221"/>
+<circle cx="49.60" cy="92.15" r="0.39" fill="#202221"/>
+<circle cx="56.20" cy="92.15" r="0.44" fill="#202221"/>
+<circle cx="62.80" cy="92.15" r="0.51" fill="#202221"/>
+<circle cx="69.40" cy="92.15" r="0.58" fill="#202221"/>
+<circle cx="76.00" cy="92.15" r="0.67" fill="#202221"/>
+<circle cx="82.60" cy="92.15" r="0.76" fill="#202221"/>
+<circle cx="89.20" cy="92.15" r="0.86" fill="#202221"/>
+<circle cx="95.80" cy="92.15" r="0.98" fill="#202221"/>
+<circle cx="102.40" cy="92.15" r="1.09" fill="#202221"/>
+<circle cx="109.00" cy="92.15" r="1.22" fill="#202221"/>
+<circle cx="23.20" cy="98.20" r="0.32" fill="#202221"/>
+<circle cx="29.80" cy="98.20" r="0.34" fill="#202221"/>
+<circle cx="36.40" cy="98.20" r="0.37" fill="#202221"/>
+<circle cx="43.00" cy="98.20" r="0.41" fill="#202221"/>
+<circle cx="49.60" cy="98.20" r="0.47" fill="#202221"/>
+<circle cx="56.20" cy="98.20" r="0.54" fill="#202221"/>
+<circle cx="62.80" cy="98.20" r="0.62" fill="#202221"/>
+<circle cx="69.40" cy="98.20" r="0.71" fill="#202221"/>
+<circle cx="76.00" cy="98.20" r="0.81" fill="#202221"/>
+<circle cx="82.60" cy="98.20" r="0.91" fill="#202221"/>
+<circle cx="89.20" cy="98.20" r="1.03" fill="#202221"/>
+<circle cx="95.80" cy="98.20" r="1.15" fill="#202221"/>
+<circle cx="102.40" cy="98.20" r="1.28" fill="#202221"/>
+<circle cx="109.00" cy="98.20" r="1.42" fill="#202221"/>
+<circle cx="16.60" cy="104.25" r="0.32" fill="#202221"/>
+<circle cx="23.20" cy="104.25" r="0.35" fill="#202221"/>
+<circle cx="29.80" cy="104.25" r="0.39" fill="#202221"/>
+<circle cx="36.40" cy="104.25" r="0.44" fill="#202221"/>
+<circle cx="43.00" cy="104.25" r="0.50" fill="#202221"/>
+<circle cx="49.60" cy="104.25" r="0.57" fill="#202221"/>
+<circle cx="56.20" cy="104.25" r="0.66" fill="#202221"/>
+<circle cx="62.80" cy="104.25" r="0.75" fill="#202221"/>
+<circle cx="69.40" cy="104.25" r="0.85" fill="#202221"/>
+<circle cx="76.00" cy="104.25" r="0.96" fill="#202221"/>
+<circle cx="82.60" cy="104.25" r="1.08" fill="#202221"/>
+<circle cx="89.20" cy="104.25" r="1.21" fill="#202221"/>
+<circle cx="95.80" cy="104.25" r="1.34" fill="#202221"/>
+<circle cx="102.40" cy="104.25" r="1.49" fill="#202221"/>
+<circle cx="109.00" cy="104.25" r="1.64" fill="#202221"/>
+<circle cx="10.00" cy="110.30" r="0.33" fill="#202221"/>
+<circle cx="16.60" cy="110.30" r="0.36" fill="#202221"/>
+<circle cx="23.20" cy="110.30" r="0.41" fill="#202221"/>
+<circle cx="29.80" cy="110.30" r="0.46" fill="#202221"/>
+<circle cx="36.40" cy="110.30" r="0.53" fill="#202221"/>
+<circle cx="43.00" cy="110.30" r="0.61" fill="#202221"/>
+<circle cx="49.60" cy="110.30" r="0.70" fill="#202221"/>
+<circle cx="56.20" cy="110.30" r="0.79" fill="#202221"/>
+<circle cx="62.80" cy="110.30" r="0.90" fill="#202221"/>
+<circle cx="69.40" cy="110.30" r="1.01" fill="#202221"/>
+<circle cx="76.00" cy="110.30" r="1.14" fill="#202221"/>
+<circle cx="82.60" cy="110.30" r="1.27" fill="#202221"/>
+<circle cx="89.20" cy="110.30" r="1.40" fill="#202221"/>
+<circle cx="95.80" cy="110.30" r="1.55" fill="#202221"/>
+<circle cx="102.40" cy="110.30" r="1.70" fill="#202221"/>
+<circle cx="109.00" cy="110.30" r="1.87" fill="#202221"/>
+<circle cx="10.00" cy="116.35" r="0.38" fill="#202221"/>
+<circle cx="16.60" cy="116.35" r="0.43" fill="#202221"/>
+<circle cx="23.20" cy="116.35" r="0.49" fill="#202221"/>
+<circle cx="29.80" cy="116.35" r="0.57" fill="#202221"/>
+<circle cx="36.40" cy="116.35" r="0.65" fill="#202221"/>
+<circle cx="43.00" cy="116.35" r="0.74" fill="#202221"/>
+<circle cx="49.60" cy="116.35" r="0.84" fill="#202221"/>
+<circle cx="56.20" cy="116.35" r="0.95" fill="#202221"/>
+<circle cx="62.80" cy="116.35" r="1.07" fill="#202221"/>
+<circle cx="69.40" cy="116.35" r="1.19" fill="#202221"/>
+<circle cx="76.00" cy="116.35" r="1.33" fill="#202221"/>
+<circle cx="82.60" cy="116.35" r="1.47" fill="#202221"/>
+<circle cx="89.20" cy="116.35" r="1.62" fill="#202221"/>
+<circle cx="95.80" cy="116.35" r="1.77" fill="#202221"/>
+<circle cx="102.40" cy="116.35" r="1.94" fill="#202221"/>
+<circle cx="109.00" cy="116.35" r="2.11" fill="#202221"/>
+<circle cx="10.00" cy="122.40" r="0.46" fill="#202221"/>
+<circle cx="16.60" cy="122.40" r="0.52" fill="#202221"/>
+<circle cx="23.20" cy="122.40" r="0.60" fill="#202221"/>
+<circle cx="29.80" cy="122.40" r="0.69" fill="#202221"/>
+<circle cx="36.40" cy="122.40" r="0.78" fill="#202221"/>
+<circle cx="43.00" cy="122.40" r="0.89" fill="#202221"/>
+<circle cx="49.60" cy="122.40" r="1.00" fill="#202221"/>
+<circle cx="56.20" cy="122.40" r="1.12" fill="#202221"/>
+<circle cx="62.80" cy="122.40" r="1.25" fill="#202221"/>
+<circle cx="69.40" cy="122.40" r="1.39" fill="#202221"/>
+<circle cx="76.00" cy="122.40" r="1.53" fill="#202221"/>
+<circle cx="82.60" cy="122.40" r="1.69" fill="#202221"/>
+<circle cx="89.20" cy="122.40" r="1.85" fill="#202221"/>
+<circle cx="95.80" cy="122.40" r="2.01" fill="#202221"/>
+<circle cx="102.40" cy="122.40" r="2.19" fill="#202221"/>
+<circle cx="109.00" cy="122.40" r="2.37" fill="#202221"/>
+<circle cx="10.00" cy="128.45" r="0.56" fill="#202221"/>
+<circle cx="16.60" cy="128.45" r="0.64" fill="#202221"/>
+<circle cx="23.20" cy="128.45" r="0.73" fill="#202221"/>
+<circle cx="29.80" cy="128.45" r="0.83" fill="#202221"/>
+<circle cx="36.40" cy="128.45" r="0.94" fill="#202221"/>
+<circle cx="43.00" cy="128.45" r="1.05" fill="#202221"/>
+<circle cx="49.60" cy="128.45" r="1.18" fill="#202221"/>
+<circle cx="56.20" cy="128.45" r="1.31" fill="#202221"/>
+<circle cx="62.80" cy="128.45" r="1.45" fill="#202221"/>
+<circle cx="69.40" cy="128.45" r="1.60" fill="#202221"/>
+<circle cx="76.00" cy="128.45" r="1.76" fill="#202221"/>
+<circle cx="82.60" cy="128.45" r="1.92" fill="#202221"/>
+<circle cx="89.20" cy="128.45" r="2.09" fill="#202221"/>
+<circle cx="95.80" cy="128.45" r="2.27" fill="#202221"/>
+<circle cx="102.40" cy="128.45" r="2.45" fill="#202221"/>
+<circle cx="109.00" cy="128.45" r="2.64" fill="#202221"/>
+<circle cx="10.00" cy="134.50" r="0.68" fill="#202221"/>
+<circle cx="16.60" cy="134.50" r="0.77" fill="#202221"/>
+<circle cx="23.20" cy="134.50" r="0.87" fill="#202221"/>
+<circle cx="29.80" cy="134.50" r="0.99" fill="#202221"/>
+<circle cx="36.40" cy="134.50" r="1.11" fill="#202221"/>
+<circle cx="43.00" cy="134.50" r="1.24" fill="#202221"/>
+<circle cx="49.60" cy="134.50" r="1.37" fill="#202221"/>
+<circle cx="56.20" cy="134.50" r="1.52" fill="#202221"/>
+<circle cx="62.80" cy="134.50" r="1.67" fill="#202221"/>
+<circle cx="69.40" cy="134.50" r="1.83" fill="#202221"/>
+<circle cx="76.00" cy="134.50" r="1.99" fill="#202221"/>
+<circle cx="82.60" cy="134.50" r="2.17" fill="#202221"/>
+<circle cx="89.20" cy="134.50" r="2.35" fill="#202221"/>
+<circle cx="95.80" cy="134.50" r="2.54" fill="#202221"/>
+<circle cx="102.40" cy="134.50" r="2.73" fill="#202221"/>
+<circle cx="109.00" cy="134.50" r="2.93" fill="#202221"/>
+<circle cx="10.00" cy="140.55" r="0.82" fill="#202221"/>
+<circle cx="16.60" cy="140.55" r="0.92" fill="#202221"/>
+<circle cx="23.20" cy="140.55" r="1.04" fill="#202221"/>
+<circle cx="29.80" cy="140.55" r="1.16" fill="#202221"/>
+<circle cx="36.40" cy="140.55" r="1.29" fill="#202221"/>
+<circle cx="43.00" cy="140.55" r="1.44" fill="#202221"/>
+<circle cx="49.60" cy="140.55" r="1.58" fill="#202221"/>
+<circle cx="56.20" cy="140.55" r="1.74" fill="#202221"/>
+<circle cx="62.80" cy="140.55" r="1.90" fill="#202221"/>
+<circle cx="69.40" cy="140.55" r="2.07" fill="#202221"/>
+<circle cx="76.00" cy="140.55" r="2.25" fill="#202221"/>
+<circle cx="82.60" cy="140.55" r="2.43" fill="#202221"/>
+<circle cx="89.20" cy="140.55" r="2.62" fill="#202221"/>
+<circle cx="95.80" cy="140.55" r="2.82" fill="#202221"/>
+<circle cx="102.40" cy="140.55" r="3.02" fill="#202221"/>
+<circle cx="109.00" cy="140.55" r="3.23" fill="#202221"/>
+<path d="M10 155L110 155" stroke="#94938f" stroke-width="0.6" fill="none"/>
+<text x="10" y="168" fill="#282a29" font-family="Arial,Helvetica,sans-serif" font-size="7.5" font-weight="700" letter-spacing="1.2" text-anchor="start" >JAMES CLEAR</text>
+</symbol>
+<symbol id="jacket-everyday" viewBox="0 0 120 178" preserveAspectRatio="xMidYMid meet">
+<rect width="120" height="178" fill="#383b3b"/>
+<text x="9" y="18" fill="#edf0ed" font-family="Arial,Helvetica,sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.33" text-anchor="start" >THE DESIGN OF</text>
+<text x="8" y="38" fill="#edf0ed" font-family="Arial,Helvetica,sans-serif" font-size="21.5" font-weight="700" letter-spacing="-0.9" text-anchor="start" >Everyday</text>
+<text x="8" y="59" fill="#edf0ed" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" letter-spacing="-0.9" text-anchor="start" >Things</text>
+<g fill="none" stroke-linejoin="round"><path d="M15 128 L52 145 L105 117 L68 101 Z" stroke="#727977" stroke-width=".7"/><path d="M30 122V90l26-14v33Z" stroke="#b7bcb7" stroke-width=".9"/><path d="M56 76l24 11v34l-24-12z" fill="#484e4d" stroke="#e4e7df" stroke-width="1.1"/><path d="M56 76v33" stroke="#f5f5ec" stroke-width="1.7"/><path d="M32 124Q58 140 81 122" stroke="#b6bab4" stroke-dasharray="2 2" stroke-width=".9"/><path d="M69 103l5 2.2" stroke="#e3e6df" stroke-width="1.4" stroke-linecap="round"/></g>
+<path d="M9 155L111 155" stroke="#777c78" stroke-width="0.55" fill="none"/>
+<text x="9" y="168" fill="#eeefea" font-family="Arial,Helvetica,sans-serif" font-size="7.5" font-weight="600" letter-spacing="1.2" text-anchor="start" >DON NORMAN</text>
+</symbol>
+<symbol id="jacket-deep" viewBox="0 0 120 178" preserveAspectRatio="xMidYMid meet">
+<rect width="120" height="178" fill="#111314"/>
+<text x="9" y="33" fill="#e3e6df" font-family="Arial,Helvetica,sans-serif" font-size="23.5" font-weight="700" letter-spacing="1.0" text-anchor="start" >DEEP</text>
+<text x="9" y="57" fill="#e3e6df" font-family="Arial,Helvetica,sans-serif" font-size="23.5" font-weight="700" letter-spacing="0.9" text-anchor="start" >WORK</text>
+<path d="M6.00 72.00H114.00V146.00H6.00Z" fill="none" stroke="rgb(185,185,185)" opacity=".81" stroke-width=".73"/>
+<path d="M8.77 74.45H111.42V144.75H8.77Z" fill="none" stroke="rgb(180,180,180)" opacity=".81" stroke-width=".73"/>
+<path d="M11.54 76.90H108.84V143.50H11.54Z" fill="none" stroke="rgb(175,175,175)" opacity=".81" stroke-width=".73"/>
+<path d="M14.31 79.35H106.26V142.25H14.31Z" fill="none" stroke="rgb(170,170,170)" opacity=".81" stroke-width=".73"/>
+<path d="M17.08 81.80H103.68V141.00H17.08Z" fill="none" stroke="rgb(165,165,165)" opacity=".81" stroke-width=".73"/>
+<path d="M19.85 84.25H101.10V139.75H19.85Z" fill="none" stroke="rgb(160,160,160)" opacity=".81" stroke-width=".73"/>
+<path d="M22.62 86.70H98.52V138.50H22.62Z" fill="none" stroke="rgb(155,155,155)" opacity=".81" stroke-width=".73"/>
+<path d="M25.39 89.15H95.94V137.25H25.39Z" fill="none" stroke="rgb(150,150,150)" opacity=".81" stroke-width=".73"/>
+<path d="M28.16 91.60H93.36V136.00H28.16Z" fill="none" stroke="rgb(145,145,145)" opacity=".81" stroke-width=".73"/>
+<path d="M30.93 94.05H90.78V134.75H30.93Z" fill="none" stroke="rgb(140,140,140)" opacity=".81" stroke-width=".73"/>
+<path d="M33.70 96.50H88.20V133.50H33.70Z" fill="none" stroke="rgb(135,135,135)" opacity=".81" stroke-width=".73"/>
+<path d="M36.47 98.95H85.62V132.25H36.47Z" fill="none" stroke="rgb(130,130,130)" opacity=".81" stroke-width=".73"/>
+<path d="M39.24 101.40H83.04V131.00H39.24Z" fill="none" stroke="rgb(125,125,125)" opacity=".81" stroke-width=".73"/>
+<path d="M42.01 103.85H80.46V129.75H42.01Z" fill="none" stroke="rgb(120,120,120)" opacity=".81" stroke-width=".73"/>
+<path d="M44.78 106.30H77.88V128.50H44.78Z" fill="none" stroke="rgb(115,115,115)" opacity=".81" stroke-width=".73"/>
+<path d="M47.55 108.75H75.30V127.25H47.55Z" fill="none" stroke="rgb(110,110,110)" opacity=".81" stroke-width=".73"/>
+<path d="M50.32 111.20H72.72V126.00H50.32Z" fill="none" stroke="rgb(105,105,105)" opacity=".81" stroke-width=".73"/>
+<path d="M53.09 113.65H70.14V124.75H53.09Z" fill="none" stroke="rgb(100,100,100)" opacity=".81" stroke-width=".73"/>
+<text x="9" y="168" fill="#d9dcd7" font-family="Arial,Helvetica,sans-serif" font-size="7.2" font-weight="600" letter-spacing="1.1" text-anchor="start" >CAL NEWPORT</text>
+</symbol>
+<symbol id="mark-medium" viewBox="0 0 32 32">
+  <g fill="none" stroke="currentColor" stroke-width="1.55">
+    <ellipse cx="9" cy="16" rx="6.75" ry="7.15"/>
+    <ellipse cx="21" cy="16" rx="3.45" ry="6.7"/>
+    <ellipse cx="28.2" cy="16" rx="1.35" ry="5.9"/>
+  </g>
+</symbol>
+<symbol id="mark-reddit" viewBox="0 0 32 32">
+  <g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m15.7 11.45 1.75-6.4 5.6 1.35"/>
+    <circle cx="25.15" cy="6.95" r="2.2"/>
+    <path d="M6.2 15.6a3.05 3.05 0 1 1 4.1-3.17m15.5 3.17a3.05 3.05 0 1 0-4.1-3.17"/>
+    <ellipse cx="16" cy="18.75" rx="10.8" ry="7.35"/>
+    <path d="M11.2 21.2q4.8 3.4 9.6 0"/>
+  </g>
+  <g fill="currentColor"><circle cx="11.75" cy="17.2" r="1.45"/><circle cx="20.25" cy="17.2" r="1.45"/></g>
+</symbol>
+<symbol id="mark-keep" viewBox="0 0 32 32">
+  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7.6 3.4h12.3l6.8 6.8v16.7a1.7 1.7 0 0 1-1.7 1.7H7.6a1.7 1.7 0 0 1-1.7-1.7V5.1a1.7 1.7 0 0 1 1.7-1.7Z"/>
+    <path d="M19.85 3.7v6.6h6.5"/>
+    <path d="M14.25 21.2c0-1.8-2.9-2.55-2.9-5.75a4.7 4.7 0 1 1 9.4 0c0 3.2-2.9 3.95-2.9 5.75Z"/>
+    <path d="M14.9 23.7h2.3"/>
+  </g>
+</symbol>
+<symbol id="mark-obsidian" viewBox="0 0 32 32">
+  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m18.9 2.4 6.45 6.95-1.2 5.65 3.2 5.4-2.95 6.2-7.35 3.05-9.15-3.5-3.4-7.3 3.15-7.4 4.2-2.35Z"/>
+    <path d="m18.65 3.15-4.2 9.6 4.45 5.8 5.25-3.55m-9.7-2.25-3.5 6.6 6.1 10.3m-6.1-10.3-6.1-.5m14.05-.3-1.85 11.1"/>
+  </g>
+</symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 8.5A15 15 0 0 1 21.5 8.5M5.7 11.8a10.4 10.4 0 0 1 12.6 0M9.2 15.2a5 5 0 0 1 5.6 0"/><circle cx="12" cy="19" r=".8" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="6.5" width="17.5" height="11" rx="1.5"/><path d="M21 10v4M5.8 9.2v5.6M8.4 9.2v5.6"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 20.5c-3.5-2-6.9-2.2-10-1.4V4.5c3.7-1.1 7.1-.4 10 1.5v14.5Zm0 0c3.5-2 6.9-2.2 10-1.4V4.5c-3.7-1.1-7.1-.4-10 1.5"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8.5h10a4 4 0 0 1 3.8 3l1 5.1c.4 2-2.1 3.2-3.5 1.8l-2.8-2.6h-7l-2.8 2.6c-1.4 1.4-3.9.2-3.5-1.8l1-5.1A4 4 0 0 1 7 8.5Z"/><path d="M7.2 12v3m-1.5-1.5h3m7-1h.1m2.2 2h.1"/></symbol>
+<symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="13.5" rx="1.5"/><path d="M9 21h6M12 18v3"/></symbol>
+<symbol id="i-ai" viewBox="0 0 24 24"><path d="m12 2 1.7 7.4L21 11l-7.3 1.7L12 20l-1.7-7.3L3 11l7.3-1.6zM19 18l.5 1.5L21 20l-1.5.5L19 22l-.5-1.5L17 20l1.5-.5z"/></symbol>
+<symbol id="i-persona" viewBox="0 0 24 24"><path d="m2 10 10-7 10 7v11H2z"/><circle cx="12" cy="12" r="2.4"/><path d="M7 18.5c.7-2.7 2.4-4 5-4s4.3 1.3 5 4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="2.1 3.2"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.35"/><circle cx="12" cy="5" r="1.35"/><circle cx="19" cy="5" r="1.35"/><circle cx="5" cy="12" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="19" cy="12" r="1.35"/><circle cx="5" cy="19" r="1.35"/><circle cx="12" cy="19" r="1.35"/><circle cx="19" cy="19" r="1.35"/></g></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 6h7l2 2h11v11H2z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="m9.7 2.9.5 2.3-2 1.1-2-1.2-2.3 2.3 1.2 2-1.1 2-.1 3 2.1.5 1.1 2-1.2 2 2.3 2.3 2-1.2 2 1.1 3-.1.5-2.1 2-1.1 2 1.2 2.3-2.3-1.2-2 1.1-2-.1-3-2.1-.5-1.1-2 1.2-2-2.3-2.3-2 1.2-2-1.1z" transform="translate(-.1 -1) scale(.95)"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 2.5h3l1.4 5-2 1.9a15 15 0 0 0 7.2 7.2l1.9-2 5 1.4v3a2.2 2.2 0 0 1-2.5 2.3C10.1 20.7 3.3 13.9 2.7 5A2.2 2.2 0 0 1 5 2.5"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3.5 3.2 5 6.6 5 9.5S15.5 18.3 12 21.5c-3.5-3.2-5-6.6-5-9.5s1.5-6.3 5-9.5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="m2.5 6 9.5 8 9.5-8"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7.5h4l2-2.5h6l2 2.5h4v13H3z"/><circle cx="12" cy="14" r="4"/></symbol>
+<symbol id="i-knot" viewBox="0 0 24 24"><path d="M11.5 2.5a5.7 5.7 0 0 1 6.2 3.3 5.4 5.4 0 0 1 3.2 7 5.5 5.5 0 0 1-3.8 6.3 5.6 5.6 0 0 1-6.9 2 5.7 5.7 0 0 1-6.2-3.3 5.4 5.4 0 0 1-2.4-6.9 5.6 5.6 0 0 1 3.3-6.3 5.6 5.6 0 0 1 6.6-2.1Z"/><path d="m7 8 5-3 5 3v6l-5 3-5-3V8Zm0 0 10 6m0-6-10 6M12 5v12"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 8 6 4-6 4z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.2 5.2"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol>
+</defs></svg>
+<div class="screen" id="screen">
+<div class="workspace" id="workspace"><main class="stage" aria-label="Current room">
+  <div class="room-identity"><h1 class="room-name" id="roomTitle">READING</h1></div>
+  <div class="status" aria-label="Sample device status"><span class="status-mark" title="Wi-Fi"><svg class="icon"><use href="#i-wifi"/></svg></span><span class="status-mark">28% <svg class="icon"><use href="#i-battery"/></svg></span></div>
+  <svg class="led-clock" id="ledClock" role="img" aria-label="Clock" viewBox="0 0 29 7" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="today"><span class="today-dot"></span><span id="theDate">SATURDAY · 05 DECEMBER 2026</span></div>
+  <section class="reading-area" id="readingArea" aria-label="Reading room">
+    <div class="shelf"><div class="shelf-head"><div class="section-label">MY BOOKSHELF</div><div class="shelf-count">05 TITLES</div></div>
+      <div class="shelf-body"><div class="books" id="books">
+        <button class="book current" aria-label="Dune, sample book"><span class="cover"><svg viewBox="0 0 120 178"><use href="#jacket-dune"/></svg></span></button>
+        <button class="book" aria-label="The Hobbit, sample book"><span class="cover"><svg viewBox="0 0 120 178"><use href="#jacket-hobbit"/></svg></span></button>
+        <button class="book" aria-label="Atomic Habits, sample book"><span class="cover"><svg viewBox="0 0 120 178"><use href="#jacket-atomic"/></svg></span></button>
+        <button class="book" aria-label="The Design of Everyday Things, sample book"><span class="cover"><svg viewBox="0 0 120 178"><use href="#jacket-everyday"/></svg></span></button>
+        <button class="book" aria-label="Deep Work, sample book"><span class="cover"><svg viewBox="0 0 120 178"><use href="#jacket-deep"/></svg></span></button>
+      </div></div></div>
+    <nav class="shortcuts" aria-label="Reading applications">
+      <a class="shortcut" href="https://medium.com/" target="_blank" rel="noopener noreferrer"><svg class="brand" viewBox="0 0 32 32"><use href="#mark-medium"/></svg><span>Medium</span></a>
+      <a class="shortcut" href="https://www.reddit.com/" target="_blank" rel="noopener noreferrer"><svg class="brand" viewBox="0 0 32 32"><use href="#mark-reddit"/></svg><span>Reddit</span></a>
+      <a class="shortcut" href="https://keep.google.com/" target="_blank" rel="noopener noreferrer"><svg class="brand" viewBox="0 0 32 32"><use href="#mark-keep"/></svg><span>Google Keep</span></a>
+      <a class="shortcut" href="obsidian://choose-vault"><svg class="brand" viewBox="0 0 32 32"><use href="#mark-obsidian"/></svg><span>Obsidian</span></a>
+    </nav>
+  </section>
+  <section class="other-area" id="otherArea" hidden aria-label="Other room widgets"></section>
+</main></div>
+<nav class="room-rail" id="roomRail" aria-label="Rooms"></nav>
+<footer class="dock" aria-label="Apps dock">
+  <button class="dock-item" aria-label="All apps" data-message="All apps opens in the Android launcher"><svg class="icon"><use href="#i-grid"/></svg></button>
+  <button class="dock-item" aria-label="Files" data-message="Files app shortcut"><svg class="icon"><use href="#i-folder"/></svg></button>
+  <button class="dock-item" aria-label="Settings" data-message="Android Settings shortcut"><svg class="icon"><use href="#i-gear"/></svg></button>
+  <button class="dock-item" aria-label="Phone" data-message="Phone app shortcut"><svg class="icon"><use href="#i-phone"/></svg></button>
+  <button class="dock-item" aria-label="Browser" data-message="Browser app shortcut"><svg class="icon"><use href="#i-globe"/></svg></button>
+  <span class="dock-divider"></span>
+  <button class="dock-item" aria-label="Gmail" data-message="Gmail app shortcut"><svg class="icon"><use href="#i-mail"/></svg></button>
+  <button class="dock-item" aria-label="Camera" data-message="Camera app shortcut"><svg class="icon"><use href="#i-camera"/></svg></button>
+  <button class="dock-item" aria-label="ChatGPT" data-message="App shortcut, not a Reading widget"><svg class="icon"><use href="#i-knot"/></svg></button>
+  <button class="dock-item" aria-label="YouTube" data-message="YouTube app shortcut"><svg class="icon"><use href="#i-play"/></svg></button>
+  <button class="dock-item" aria-label="Search" data-message="Search app shortcut"><svg class="icon"><use href="#i-search"/></svg></button>
+  <div class="device-controls" aria-hidden="true"><i class="nav-square"></i><i class="nav-dot"></i><svg class="icon"><use href="#i-back"/></svg></div>
+</footer>
+<div class="notice" id="notice" role="status" aria-live="polite"></div>
+</div>
+<script>
+const roomList=[['Home','home'],['Reading','book'],['Gaming','game'],['TV/Streaming','tv'],['AI','ai'],['Persona Home','persona']];
+const otherSections={Home:[['FAVOURITES','Browser','Camera','Music'],['TOOLS','Calendar','Settings','Files']],Gaming:[['YOUR GAMES','Clash of Clans','Play Games','Steam Link'],['QUICK ACCESS','Discord','Game tools','Media']], 'TV/Streaming':[['CONTINUE WATCHING','YouTube','Your watchlist','Streaming apps'],['CONTROLS','TV Remote','Sonos','Spotify']],AI:[['ASSISTANTS','ChatGPT','Claude','Gemini'],['WORKSPACE','Saved projects','Prompt library','Research']], 'Persona Home':[['HOME LAB','UniFi','Firewalla','Synology DSM'],['REMOTE','Aqara camera','JetKVM','Jump Desktop']]};
+let activeRoom='Reading';
+const icon=(key)=>'<svg class="icon" aria-hidden="true"><use href="#i-'+key+'"/></svg>';
+let noticeTimeout;
+function notify(s){const n=document.getElementById('notice');n.textContent=s;n.classList.add('show');clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>n.classList.remove('show'),2200)}
+function renderRail(){const nav=document.getElementById('roomRail');nav.innerHTML='';roomList.forEach(([name,key])=>{let b=document.createElement('button');b.setAttribute('aria-label',name+' room');b.title=name;b.innerHTML=icon(key);if(name===activeRoom)b.setAttribute('aria-current','page');b.onclick=()=>setRoom(name);nav.append(b)});let a=document.createElement('button');a.title='Add room';a.setAttribute('aria-label','Add room');a.className='add-room';a.innerHTML=icon('plus');a.onclick=()=>notify('Custom rooms will be configurable in the Android build');nav.append(a)}
+function setRoom(name){activeRoom=name;document.getElementById('roomTitle').textContent=name.toUpperCase();const isReading=name==='Reading';document.getElementById('readingArea').hidden=!isReading;let area=document.getElementById('otherArea');area.hidden=isReading;if(!isReading){area.replaceChildren();for(const [heading,...rows] of otherSections[name]||[['ROOM','Add widgets','Select apps']]){const panel=document.createElement('div');panel.className='other-card';const h=document.createElement('h2');h.textContent=heading;panel.append(h);rows.forEach(entry=>{const b=document.createElement('button');b.innerHTML=icon('grid');b.append(document.createTextNode(entry));b.onclick=()=>notify(entry+' · sample shortcut');panel.append(b)});area.append(panel)}}renderRail()}
+let startX=0,startY=0;document.getElementById('screen').addEventListener('touchstart',e=>{if(e.target.closest('button,a,.books,.room-rail'))return;startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true});document.getElementById('screen').addEventListener('touchend',e=>{if(!startX)return;const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;startX=0;if(Math.abs(dx)>110&&Math.abs(dx)>Math.abs(dy)*2){let i=roomList.findIndex(([n])=>n===activeRoom);i=Math.min(roomList.length-1,Math.max(0,i+(dx<0?1:-1)));setRoom(roomList[i][0])}},{passive:true});
+const digits={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11110','00001','00001','01110','00001','00001','11110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','10000','11110','00001','00001','11110'],'6':['01110','10000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','00100','00100','00100'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00001','01110'],':':['0','0','1','0','1','0','0']};
+function renderClock(){let now=new Date();let txt=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');let x=0,nodes='';for(let c of txt){let rows=digits[c];let w=c===':'?1:5;for(let row=0;row<7;row++)for(let col=0;col<w;col++)if(rows[row][col]==='1')nodes+='<circle cx="'+(x+col+.5)+'" cy="'+(row+.5)+'" r=".33" fill="#f3f3f3"/>';x+=w+1.3}let led=document.getElementById('ledClock');led.setAttribute('viewBox','0 0 '+(x-1.3)+' 7');led.setAttribute('aria-label',txt);led.innerHTML=nodes;document.getElementById('theDate').textContent=new Intl.DateTimeFormat('en-AU',{timeZone:undefined,weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(now).toUpperCase()}
+renderClock();setInterval(renderClock,15000);renderRail();
+document.querySelectorAll('.book').forEach(b=>b.addEventListener('click',()=>notify(b.getAttribute('aria-label')+' · sample bookshelf item')));
+document.querySelectorAll('.dock [data-message]').forEach(b=>b.addEventListener('click',()=>notify(b.dataset.message)));
+</script></body></html>
